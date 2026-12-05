@@ -520,7 +520,7 @@ function renderDetails(it){
   }, false));
 
   // Portada por URL
-  body.appendChild(fieldImageUrl('Portada (URL)', it.cover || '', v=> updateItem(it.id,{cover:v})));
+  body.appendChild(fieldImageUpload('Portada', it.cover || '', v=> updateItem(it.id,{cover:v})));
 
 }
 
@@ -634,12 +634,26 @@ function fieldYesNoWithText(label, valueObj, onChange){
 
   return wrap;
 }
-function fieldImageUrl(label, value, onChange){
-  const wrap = document.createElement('div'); wrap.className='field';
-  const lab = document.createElement('label'); lab.textContent = label; wrap.appendChild(lab);
-  const inp = document.createElement('input'); inp.type='text'; inp.placeholder='https://...'; inp.value = value || '';
-  inp.oninput = e=> onChange(e.target.value);
-  wrap.appendChild(inp); return wrap;
+
+function fieldImageUpload(label, value, onChange){
+  const wrap = document.createElement('div');
+  wrap.className = 'field';
+  const lab = document.createElement('label');
+  lab.textContent = label;
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.onchange = e => {const f = e.target.files[0];
+    if(!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      onChange(reader.result);
+    };
+    reader.readAsDataURL(f);
+  };
+  wrap.appendChild(lab);
+  wrap.appendChild(inp);
+  return wrap;
 }
 
 /* ====== Reordenar (drag & drop) ====== */
